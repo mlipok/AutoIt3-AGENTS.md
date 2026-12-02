@@ -50,6 +50,30 @@ Changes limited solely to the color, size, or position of interface elements do 
 - If the configured workflow cannot complete, report the failed stage and its result. Do not silently skip required stages or copy an unsigned executable after a signing failure.
 - Report compilation as successful only after the complete AutoIt3Wrapper workflow, including required post-compilation commands, has completed successfully. Creation of an EXE alone is not sufficient.
 
+## Function references and callback registration
+
+When passing a known AutoIt function to an API that accepts a function reference, pass the function identifier without quotes or parentheses. When invoking a statically known function and no special `Call()` behavior is needed, use a direct call such as `_Function()`. When `Call()` is needed and the target is available as a function reference, pass that reference.
+
+```autoit
+Local $hCallback = DllCallbackRegister(_Function, "int", "")
+Call(_Function)
+Local $oErrorHandler = ObjEvent("AutoIt.Error", _ErrFunc)
+AdlibRegister(MyAdLibFunc)
+AdlibUnRegister(MyAdLibFunc)
+GUIRegisterMsg($WM_COMMAND, WM_COMMAND)
+```
+
+For startup registration, use the unquoted function name with the `#OnAutoItStartRegister` directive.
+
+```autoit
+#OnAutoItStartRegister Example
+#OnAutoItStartRegister SomeFunc
+```
+
+Apply the same rule to the callback argument of `HotKeySet()` when function references are supported by the target AutoIt version. Keep the key combination as a string.
+
+Keep string arguments required by the API, including COM event prefixes in `ObjEvent($oObject, "_Prefix_")`, names used for dynamic lookup, and empty strings used to unregister a handler.
+
 ## AutoIt function headers, UDF development, and best coding practices
 
 - Before creating or reviewing a UDF, also check `AGENTS_AutoIt3_Best_coding_practices.md` for guidance on function use, variable names and scope, initialization, constants, Au3Check directives, magic numbers, and `#include-once`. Treat its guidance as recommendations; follow the specific repository rules in this file where they differ.
